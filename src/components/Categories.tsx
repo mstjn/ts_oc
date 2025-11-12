@@ -1,6 +1,12 @@
 import '../styles/Categories.css'
 
-function Categories({ setActiveCategory, categories, activeCategory }) {
+interface CategoriesProps {
+	categories: string[]
+	activeCategory: string
+	setActiveCategory: (category: string) => void
+} 
+
+function Categories({ setActiveCategory, categories, activeCategory }: CategoriesProps) {
 	return (
 		<div className='lmj-categories'>
 			<div className='lmj-categories-tags'>

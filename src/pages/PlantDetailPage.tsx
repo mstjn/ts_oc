@@ -2,8 +2,14 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import { plantList } from '../datas/plantList'
 import CareScale from '../components/ui/CareScale'
 import '../styles/PlantDetailPage.css'
+import type { CartItem, Plant } from '../types'
 
-function PlantDetailPage({ cart, addToCart }) {
+interface PlantDetailPageProps {
+	cart: CartItem[]
+	addToCart: (plant : Plant) => void
+}
+
+function PlantDetailPage({ addToCart }: PlantDetailPageProps) {
 	const { id } = useParams()
 	const navigate = useNavigate()
 	
@@ -18,8 +24,8 @@ function PlantDetailPage({ cart, addToCart }) {
 		addToCart(plant)
 	}
 	
-	const getCategoryLabel = (category) => {
-		const labels = {
+	const getCategoryLabel = (category : string) => {
+		const labels : Record<string, string> = {
 			'classique': 'Plantes classiques',
 			'extérieur': 'Plantes d\'extérieur',
 			'plante grasse': 'Plantes grasses'

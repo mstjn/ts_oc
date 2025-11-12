@@ -1,5 +1,9 @@
+import type { PaymentData, PaymentResult } from "../types";
+interface PaymentValidationResult {
+  valid: boolean;
+}
 export class PaymentService {
-  static async processPayment(paymentData) {
+  static async processPayment(paymentData: PaymentData): Promise<PaymentResult> {
     await new Promise((resolve) => setTimeout(resolve, 2000));
 
     // Simulation d'un paiement réussi ou refusé
@@ -8,22 +12,18 @@ export class PaymentService {
     if (isSuccess) {
       return {
         success: true,
-        transactionId: `txn_${Date.now()}_${Math.random()
-          .toString(36)
-          .substr(2, 9)}`,
+        transactionId: `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         amount: paymentData.amount,
         currency: "EUR",
         status: "succeeded",
         timestamp: new Date().toISOString(),
       };
     } else {
-      throw new Error(
-        "Paiement refusé. Veuillez vérifier vos informations de paiement."
-      );
+      throw new Error("Paiement refusé. Veuillez vérifier vos informations de paiement.");
     }
   }
 
-  static async validatePaymentMethod(paymentMethod) {
+  static async validatePaymentMethod(paymentMethod: PaymentData): Promise<PaymentValidationResult> {
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
     const isValid =

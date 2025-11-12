@@ -1,5 +1,15 @@
 import { useState } from "react";
 
+export interface PaymentFormData {
+  cardNumber: string
+  expiryDate: string
+  cvv: string
+  cardholderName: string
+}
+type PaymentFormField = keyof PaymentFormData
+type PaymentFormErrors = Partial<Record<PaymentFormField, string | null>>
+
+
 export const usePaymentForm = () => {
   const [formData, setFormData] = useState({
     cardNumber: "",
@@ -7,9 +17,9 @@ export const usePaymentForm = () => {
     cvv: "",
     cardholderName: "",
   });
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<PaymentFormErrors>({});
 
-  const updateField = (name, value) => {
+  const updateField = (name: PaymentFormField, value :string) => {
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -24,27 +34,28 @@ export const usePaymentForm = () => {
     }
   };
 
-  const validateField = (name, value) => {
+  const validateField = (name : PaymentFormField, value: string) => {
     switch (name) {
-      case "cardNumber":
+      case "cardNumber": {
         const cleanCardNumber = value.replace(/\s/g, "");
         if (!cleanCardNumber.match(/^\d{13,19}$/)) {
           return "Numéro de carte invalide";
         }
         break;
-
-      case "expiryDate":
+      }
+      case "expiryDate": {
         if (!value.match(/^\d{2}\/\d{2}$/)) {
           return "Format de date invalide (MM/AA)";
         }
         // Validation de la date d'expiration
+        
         const [month, year] = value.split("/");
         const currentDate = new Date();
         const expiryDate = new Date(2000 + parseInt(year), parseInt(month) - 1);
         if (expiryDate < currentDate) {
           return "Carte expirée";
         }
-        break;
+        break;}
 
       case "cvv":
         if (!value.match(/^\d{3,4}$/)) {
@@ -67,11 +78,11 @@ export const usePaymentForm = () => {
     return null;
   };
 
-  const validateForm = () => {
-    const newErrors = {};
+  const validateForm = () : boolean => {
+    const newErrors : PaymentFormErrors = {};
     let isValid = true;
 
-    Object.keys(formData).forEach((fieldName) => {
+    (Object.keys(formData) as PaymentFormField[]).forEach((fieldName) => {
       const error = validateField(fieldName, formData[fieldName]);
       if (error) {
         newErrors[fieldName] = error;
@@ -83,7 +94,7 @@ export const usePaymentForm = () => {
     return isValid;
   };
 
-  const formatCardNumber = (value) => {
+  const formatCardNumber = (value : string) => {
     const v = value.replace(/\s+/g, "").replace(/[^0-9]/gi, "");
     const matches = v.match(/\d{4,16}/g);
     const match = (matches && matches[0]) || "";
@@ -98,7 +109,7 @@ export const usePaymentForm = () => {
     }
   };
 
-  const formatExpiryDate = (value) => {
+  const formatExpiryDate = (value : string) => {
     const v = value.replace(/\s+/g, "").replace(/[^0-9]/gi, "");
     if (v.length >= 2) {
       return v.substring(0, 2) + "/" + v.substring(2, 4);
